@@ -181,5 +181,14 @@ def test_tuning_gives_way_to_other_programs():
     assert result.stdout.strip() == "16384"  # BELOW_NORMAL_PRIORITY_CLASS in Microsoft's docs
 
 
-def test_stop_time():
-    assert tune.STOP_AT == datetime(2027, 1, 3, 16, 0, tzinfo=UTC)
+def test_stop_time(tmp_path, monkeypatch):
+    """Past the stop time nothing starts. Without one, a run starts on any date."""
+    started = []
+    monkeypatch.setattr(tune.train, "tune", lambda settings, data, runs: started.append(settings))
+    monkeypatch.setattr(tune, "table_id", lambda data: "abc")
+    settings, runs = Settings("efficientnet_b0", tune.SMALL), tmp_path / "runs.csv"
+    with pytest.raises(tune.OutOfTime):
+        tune.run_or_skip(settings, tmp_path, runs, datetime(2020, 1, 1, tzinfo=UTC))
+    assert started == []
+    tune.run_or_skip(settings, tmp_path, runs, None)
+    assert started == [settings]
