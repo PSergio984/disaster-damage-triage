@@ -10,6 +10,7 @@ WORKDIR /app
 COPY --from=build /app/.venv .venv
 COPY models/model.onnx models/
 COPY damage damage
+COPY static static
 COPY predict.py ./
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 # No account needed: the service writes nothing under /app.

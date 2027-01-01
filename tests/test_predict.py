@@ -226,5 +226,11 @@ def test_missing_model_stops_startup(monkeypatch):
         pass
 
 
-def test_root_points_to_the_docs(client):
-    assert client.get("/").json() == {"docs": "/docs"}
+def test_page_and_its_files_are_served(client):
+    page = client.get("/")
+    assert page.status_code == 200
+    assert "<title>Disaster damage triage</title>" in page.text
+    paths = re.findall(r'(?:src|href)="(/static/[^"]+)"', page.text)
+    assert paths == ["/static/page.css", "/static/page.js"]
+    paths += ["/static/rank.js"] + [f"/static/samples/{number}.jpg" for number in range(1, 7)]
+    assert [client.get(path).status_code for path in paths] == [200] * 9

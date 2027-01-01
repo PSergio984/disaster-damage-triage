@@ -8,13 +8,15 @@ from threading import Lock
 import onnxruntime
 from fastapi import FastAPI, HTTPException, UploadFile
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from PIL import Image
 from starlette.datastructures import Headers
 
 from damage.labels import LABELS, review_score
 from damage.photo import fit, location
 
+STATIC = Path(__file__).parent / "static"
 MAX_BYTES = 20 * 1024 * 1024
 MAX_BODY = MAX_BYTES + 64 * 1024  # room for the form around the photo
 MAX_PIXELS = 50_000_000
@@ -74,6 +76,7 @@ class BodyLimit:
 
 
 app.add_middleware(BodyLimit)
+app.mount("/static", StaticFiles(directory=STATIC))
 
 
 @app.exception_handler(RequestValidationError)
@@ -86,9 +89,9 @@ async def too_big(request, error):
     return JSONResponse({"detail": "Photos can be up to 20 MB and 50 megapixels."}, 413)
 
 
-@app.get("/")
-async def root():
-    return {"docs": "/docs"}
+@app.get("/", include_in_schema=False)
+async def page():
+    return FileResponse(STATIC / "index.html")
 
 
 @app.get("/health")

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disaster damage triage</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/page.css">
+<script type="module" src="/static/page.js"></script>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="title">Find the damage first</h1>
+    <p id="status" role="status">Add aerial photos taken after a disaster. The ones most likely to show serious damage come first.</p>
+  </div>
+  <div class="actions">
+    <button id="samples" class="quiet">Try sample photos</button>
+    <label class="button">Add photos<input id="files" type="file" accept="image/jpeg" multiple></label>
+  </div>
+</header>
+<p id="notice" role="alert" hidden></p>
+<main><ol id="wall"></ol></main>
+<footer>
+  <p>A model makes these guesses, and it can miss damage. Check the photos yourself before acting on them.</p>
+  <p>Up to 50 JPEG photos at a time, 20 MB each. Photos are not kept after scoring. Sample photos: Civil Air Patrol, from <a href="https://huggingface.co/datasets/MITLL/LADI-v2-dataset">LADI v2</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, resized.</p>
+</footer>
+
+<dialog id="viewer" aria-labelledby="reason">
+  <img id="large" alt="">
+  <div class="details">
+    <button id="close" class="quiet">Close</button>
+    <h2 id="reason"></h2>
+    <p id="position"></p>
+    <dl id="scores"></dl>
+    <p id="also"></p>
+    <p id="place"></p>
+    <div class="marks">
+      <button data-mark="Needs follow-up" aria-pressed="false">Needs follow-up</button>
+      <button data-mark="No damage" aria-pressed="false">No damage</button>
+    </div>
+    <p class="small">Marks last until you close this page.</p>
+    <div class="marks"><button id="previous" class="quiet">Previous</button><button id="next" class="quiet">Next</button></div>
+  </div>
+</dialog>
+</body>
+</html>
