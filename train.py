@@ -34,14 +34,17 @@ def tune(settings, data, runs):
     pixels, targets = load_pixels(data, "dev", settings.size), targets_of(photos)
     started = time.perf_counter()
     trainer = _trainer(settings)
-    history = []
+    history, best_probabilities = [], None
     for epoch in range(1, settings.max_epochs + 1):
         epoch_started = time.perf_counter()
         loss = trainer.epoch(pixels, targets, training)
         trained = time.perf_counter()
         with_sigmoid = torch.nn.Sequential(trainer.model, torch.nn.Sigmoid())
-        scores = _scores(targets[validation], predict(with_sigmoid, pixels, validation))
+        probabilities = predict(with_sigmoid, pixels, validation)
+        scores = _scores(targets[validation], probabilities)
         history.append(scores)
+        if best_epoch([scores["average_precision"] for scores in history]) == epoch:
+            best_probabilities = probabilities
         print(
             f"{_describe(settings)} | epoch {epoch}/{settings.max_epochs} loss {loss:.4f} "
             f"AP {scores['average_precision']:.4f} found {scores['found_in_first_tenth']:.3f} | "
@@ -53,8 +56,20 @@ def tune(settings, data, runs):
             break
     best = best_epoch([scores["average_precision"] for scores in history])
     minutes = round((time.perf_counter() - started) / 60, 1)
+    saved = validation_file(data, settings)
+    saved.parent.mkdir(exist_ok=True)
+    table = pd.DataFrame(best_probabilities, columns=LABELS)
+    table.insert(0, "photo", photos.photo[validation].to_numpy())
+    table.to_csv(saved, index=False, float_format="%.5f")
     result = {"epochs": len(history), "best_epoch": best, **history[best - 1], "minutes": minutes}
     return log_run(runs, settings, table_id(data), result)
+
+
+def validation_file(data, settings):
+    """Return where a run keeps its best epoch's probabilities for the validation photos."""
+    s = settings
+    name = f"{s.model}_{s.size}_lr{s.lr}_dropout{s.dropout}_hidden{s.hidden}_fold{s.fold}_seed{s.seed}"
+    return Path(data) / "validation" / f"{name}.csv"
 
 
 def best_epoch(history):

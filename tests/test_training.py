@@ -131,6 +131,9 @@ def test_tuning_run_keeps_validation_photos_out_of_training(data, tmp_path, monk
         train, "predict", lambda m, p, rows: scored.append(rows) or predict(m, p, rows)
     )
     row = train.tune(TINY, data, tmp_path / "runs.csv")
+    with open(train.validation_file(data, TINY)) as file:
+        saved = [line.split(",")[0] for line in file]
+    assert saved == ["photo", "4.jpg", "5.jpg", "7.jpg", "9.jpg"]
     assert len(trained) == len(scored) == 2
     assert all(list(rows) == [0, 1, 2, 3, 6, 8, 10, 11] for rows in trained)
     assert all(list(rows) == [4, 5, 7, 9] for rows in scored)
