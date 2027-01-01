@@ -1,0 +1,7 @@
+*
+!pyproject.toml
+!uv.lock
+!predict.py
+!damage
+!models/model.onnx
+**/__pycache__
