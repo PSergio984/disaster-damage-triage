@@ -8,12 +8,13 @@ The test photos are not used here.
 
 import argparse
 from dataclasses import replace
+from datetime import datetime
 from pathlib import Path
 
 import pandas as pd
 
 import train
-from scripts.tune import STOP_AT, lower_priority, run_or_skip, tune_all
+from scripts.tune import STOP_HELP, lower_priority, run_or_skip, tune_all
 
 FOLDS = (1, 2, 3)
 
@@ -26,11 +27,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("data"))
     parser.add_argument("--runs", type=Path, default=Path("results/runs.csv"))
+    parser.add_argument("--stop-at", type=datetime.fromisoformat, help=STOP_HELP)
     args = parser.parse_args()
     lower_priority()
 
     def run(settings):
-        return run_or_skip(settings, args.data, args.runs, STOP_AT)
+        return run_or_skip(settings, args.data, args.runs, args.stop_at)
 
     best = tune_all(run)
     hosted = [replace(best["efficientnet_b0"], fold=fold) for fold in FOLDS]

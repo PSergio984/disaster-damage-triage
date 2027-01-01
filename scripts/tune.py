@@ -18,7 +18,7 @@ import train
 from training.data import table_id
 from training.runs import Settings, find_run
 
-STOP_AT = datetime(2027, 1, 3, 16, 0, tzinfo=UTC)
+STOP_HELP = "start no new run after this time, such as 2027-01-03T16:00+00:00"
 TIE = 0.01
 STRENGTHS = (0.0001, 0.001, 0.01, 0.1, 1.0)  # strongest regularisation first
 SMALL, LARGE = "384x256", "672x448"
@@ -67,7 +67,7 @@ def run_or_skip(settings, data, runs, stop_at):
     finished = find_run(runs, settings, table_id(data))
     if finished:
         return finished
-    if datetime.now(UTC) >= stop_at:
+    if stop_at and datetime.now(UTC) >= stop_at:
         raise OutOfTime(f"{stop_at:%d %B %Y, %H:%M} UTC has passed, so {settings} was not started")
     return train.tune(settings, data, runs)
 
@@ -78,7 +78,7 @@ def tune_simple_model(data, runs, stop_at):
         return find_run(runs, settings, table_id(data))
 
     missing = [c for c in STRENGTHS if not finished(c)]
-    if missing and datetime.now(UTC) >= stop_at:
+    if missing and stop_at and datetime.now(UTC) >= stop_at:
         raise OutOfTime("the stop time has passed, so the simple model was not started")
     if missing:
         train.tune_simple_model(missing, 3, data, runs)
@@ -99,7 +99,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=Path("data"))
     parser.add_argument("--runs", type=Path, default=Path("results/runs.csv"))
-    parser.add_argument("--stop-at", type=datetime.fromisoformat, default=STOP_AT)
+    parser.add_argument("--stop-at", type=datetime.fromisoformat, help=STOP_HELP)
     args = parser.parse_args()
     lower_priority()
     try:

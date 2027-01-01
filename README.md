@@ -103,7 +103,7 @@ uv run python -m scripts.tune
 uv run python -m scripts.final
 ```
 
-Finished runs are kept in `results/runs.csv` and skipped. To repeat everything, delete that file and `models/model.onnx` first. The stop time in `scripts/tune.py` has passed, so also add `--stop-at 2030-01-01T00:00+00:00`.
+Finished runs are kept in `results/runs.csv` and skipped. To repeat everything, delete that file and `models/model.onnx` first.
 
 ### 6. Run the tests
 
