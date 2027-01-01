@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: disaster-damage-triage
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
